@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Beamfold</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>Beamfold</h1>
+        <p>Turn the mirrors until the beam passes through every target.</p>
+      </header>
+      <nav id="levels" aria-label="Levels"></nav>
+      <section class="panel">
+        <div class="meta">
+          <h2 id="name"></h2>
+          <span id="stats"></span>
+        </div>
+        <div id="board">
+          <div id="cells"></div>
+          <svg id="beam" aria-hidden="true"><polyline /></svg>
+        </div>
+        <p id="status" role="status"></p>
+        <div class="actions">
+          <button id="reset">Reset</button>
+          <button id="next" class="primary">Next level</button>
+        </div>
+      </section>
+    </main>
+    <script type="module" src="src/main.js"></script>
+  </body>
+</html>

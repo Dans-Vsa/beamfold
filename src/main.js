@@ -1,0 +1,78 @@
+import { isMirror, isSolved, parse, rotate, trace } from './engine.js';
+import { LEVELS } from './levels.js';
+
+const $ = (id) => document.getElementById(id);
+const TURN = { '>': '0deg', v: '90deg', '<': '180deg', '^': '270deg' };
+
+let index = 0;
+let grid;
+let moves;
+
+const tabs = LEVELS.map(({ name }, i) => {
+  const tab = document.createElement('button');
+  tab.textContent = i + 1;
+  tab.title = name;
+  tab.onclick = () => load(i);
+  $('levels').append(tab);
+  return tab;
+});
+
+function load(i) {
+  index = i;
+  grid = parse(LEVELS[i].rows);
+  moves = 0;
+  const [width, height] = [grid[0].length, grid.length];
+  $('name').textContent = LEVELS[i].name;
+  $('cells').style.gridTemplateColumns = `repeat(${width}, 1fr)`;
+  $('beam').setAttribute('viewBox', `-0.5 -0.5 ${width} ${height}`);
+  $('cells').replaceChildren(
+    ...grid.flatMap((row, y) =>
+      row.map((_, x) => {
+        const cell = document.createElement('button');
+        cell.onclick = () => {
+          if (isSolved(grid) || !rotate(grid, x, y)) return;
+          moves++;
+          render();
+        };
+        return cell;
+      }),
+    ),
+  );
+  tabs.forEach((tab, n) => tab.setAttribute('aria-current', n === i));
+  render();
+}
+
+function render() {
+  const { path, lit } = trace(grid);
+  const solved = isSolved(grid, lit);
+  const cells = $('cells').children;
+
+  grid.flat().forEach((ch, n) => {
+    const cell = cells[n];
+    const [x, y] = [n % grid[0].length, Math.floor(n / grid[0].length)];
+    let kind = 'empty';
+    if (isMirror(ch)) kind = ch === '/' ? 'mirror' : 'mirror back';
+    else if (ch === 'T') kind = lit.has(`${x},${y}`) ? 'target lit' : 'target';
+    else if (ch === '#') kind = 'wall';
+    else if (TURN[ch]) {
+      kind = 'emitter';
+      cell.style.setProperty('--turn', TURN[ch]);
+    }
+    cell.className = `cell ${kind}`;
+    // only mirrors are interactive, so keyboard users tab straight between them
+    cell.disabled = !isMirror(ch) || solved;
+    cell.setAttribute('aria-label', `${kind}, row ${y + 1}, column ${x + 1}`);
+  });
+
+  $('beam').firstElementChild.setAttribute('points', path.join(' '));
+  const targets = grid.flat().filter((ch) => ch === 'T').length;
+  const count = `${moves} ${moves === 1 ? 'move' : 'moves'}`;
+  $('stats').textContent = `${lit.size}/${targets} targets · ${count}`;
+  $('status').textContent = solved ? `Solved in ${count}!` : '';
+  $('status').className = solved ? 'won' : '';
+  $('next').disabled = !solved || index === LEVELS.length - 1;
+}
+
+$('reset').onclick = () => load(index);
+$('next').onclick = () => load(index + 1);
+load(0);
