@@ -1,4 +1,4 @@
-import { isMirror, isSolved, parse, rotate, trace } from './engine.js';
+import { isRotatable, isSolved, parse, rotate, trace } from './engine.js';
 import { LEVELS } from './levels.js';
 
 const $ = (id) => document.getElementById(id);
@@ -43,7 +43,7 @@ function load(i) {
 }
 
 function render() {
-  const { path, lit } = trace(grid);
+  const { paths, lit } = trace(grid);
   const solved = isSolved(grid, lit);
   const cells = $('cells').children;
 
@@ -51,7 +51,10 @@ function render() {
     const cell = cells[n];
     const [x, y] = [n % grid[0].length, Math.floor(n / grid[0].length)];
     let kind = 'empty';
-    if (isMirror(ch)) kind = ch === '/' ? 'mirror' : 'mirror back';
+    if (isRotatable(ch)) {
+      kind = ch === '/' || ch === '%' ? 'mirror' : 'mirror back';
+      if (ch === '%' || ch === '&') kind += ' splitter';
+    }
     else if (ch === 'T') kind = lit.has(`${x},${y}`) ? 'target lit' : 'target';
     else if (ch === '#') kind = 'wall';
     else if (TURN[ch]) {
@@ -59,12 +62,18 @@ function render() {
       cell.style.setProperty('--turn', TURN[ch]);
     }
     cell.className = `cell ${kind}`;
-    // only mirrors are interactive, so keyboard users tab straight between them
-    cell.disabled = !isMirror(ch) || solved;
+    // only mirrors and splitters are interactive, so keyboard users tab straight between them
+    cell.disabled = !isRotatable(ch) || solved;
     cell.setAttribute('aria-label', `${kind}, row ${y + 1}, column ${x + 1}`);
   });
 
-  $('beam').firstElementChild.setAttribute('points', path.join(' '));
+  $('beam').replaceChildren(
+    ...paths.map((path) => {
+      const line = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
+      line.setAttribute('points', path.join(' '));
+      return line;
+    }),
+  );
   const targets = grid.flat().filter((ch) => ch === 'T').length;
   const count = `${moves} ${moves === 1 ? 'move' : 'moves'}`;
   $('stats').textContent = `${lit.size}/${targets} targets · ${count}`;

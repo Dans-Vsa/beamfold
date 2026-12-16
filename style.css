@@ -85,6 +85,9 @@ button.wall:disabled { background: var(--hairline-strong); }
 }
 .mirror.back::before { transform: rotate(45deg); }
 
+/* splitter: a mirror with a glowing core, since half the beam passes through */
+.splitter::before { background: var(--primary-hover); box-shadow: 0 0 0 2px var(--canvas), 0 0 0 4px var(--primary-hover); }
+
 .target::before {
   content: '';
   width: 42%;
