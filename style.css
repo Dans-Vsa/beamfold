@@ -45,6 +45,7 @@ button:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 button:disabled { cursor: default; opacity: 0.4; }
 button.primary { background: var(--primary); border-color: var(--primary); }
 button.primary:hover:enabled { background: var(--primary-hover); }
+nav button.done::after { content: ' ✓'; color: var(--success); }
 nav button[aria-current='true'] { border-color: var(--primary); }
 
 .panel {

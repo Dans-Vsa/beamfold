@@ -1,5 +1,6 @@
 import { isRotatable, isSolved, parse, rotate, trace } from './engine.js';
 import { LEVELS } from './levels.js';
+import { loadProgress, recordWin } from './progress.js';
 
 const $ = (id) => document.getElementById(id);
 const TURN = { '>': '0deg', v: '90deg', '<': '180deg', '^': '270deg' };
@@ -7,6 +8,7 @@ const TURN = { '>': '0deg', v: '90deg', '<': '180deg', '^': '270deg' };
 let index = 0;
 let grid;
 let moves;
+let progress = loadProgress(localStorage);
 
 const tabs = LEVELS.map(({ name }, i) => {
   const tab = document.createElement('button');
@@ -77,11 +79,20 @@ function render() {
   const targets = grid.flat().filter((ch) => ch === 'T').length;
   const count = `${moves} ${moves === 1 ? 'move' : 'moves'}`;
   $('stats').textContent = `${lit.size}/${targets} targets · ${count}`;
-  $('status').textContent = solved ? `Solved in ${count}!` : '';
+  if (solved && !(progress[LEVELS[index].name] <= moves)) {
+    progress = recordWin(localStorage, LEVELS[index].name, moves);
+  }
+  const best = progress[LEVELS[index].name];
+  tabs.forEach((tab, n) => {
+    const done = LEVELS[n].name in progress;
+    tab.classList.toggle('done', done);
+    tab.title = done ? `${LEVELS[n].name} (best: ${progress[LEVELS[n].name]})` : LEVELS[n].name;
+  });
+  $('status').textContent = solved ? `Solved in ${count}! Best: ${best}` : '';
   $('status').className = solved ? 'won' : '';
   $('next').disabled = !solved || index === LEVELS.length - 1;
 }
 
 $('reset').onclick = () => load(index);
 $('next').onclick = () => load(index + 1);
-load(0);
+load(Math.max(0, LEVELS.findIndex(({ name }) => !(name in progress))));
