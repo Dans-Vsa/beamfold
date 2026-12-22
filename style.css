@@ -120,6 +120,28 @@ button.wall:disabled { background: var(--hairline-strong); }
 #status { min-height: 21px; margin: 16px 0 8px; }
 #status.won { color: var(--success); }
 
+.cell.hint { box-shadow: inset 0 0 0 3px var(--success); }
+
+/* editor */
+.fields { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
+.fields label { display: grid; gap: 4px; color: var(--ink-subtle); font-size: 13px; }
+.fields input {
+  background: var(--canvas);
+  color: var(--ink);
+  border: 1px solid var(--hairline);
+  border-radius: 8px;
+  font: inherit;
+  padding: 8px 10px;
+  width: 80px;
+}
+.fields label:first-child input { width: 200px; }
+.fields input:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
+#palette { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+#palette .cell { width: 36px; border-radius: 8px; }
+#palette .cell[aria-pressed='true'] { border-color: var(--primary); box-shadow: 0 0 0 1px var(--primary); }
+#ed-cells { display: grid; }
+#ed-msg { min-height: 21px; margin: 16px 0 8px; color: var(--ink-subtle); font-size: 14px; overflow-wrap: anywhere; }
+
 @media (prefers-reduced-motion: reduce) {
   .mirror::before { transition: none; }
 }

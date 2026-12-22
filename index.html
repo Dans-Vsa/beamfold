@@ -14,7 +14,7 @@
         <p>Turn the mirrors until the beam passes through every target.</p>
       </header>
       <nav id="levels" aria-label="Levels"></nav>
-      <section class="panel">
+      <section id="game" class="panel">
         <div class="meta">
           <h2 id="name"></h2>
           <span id="stats"></span>
@@ -25,8 +25,28 @@
         </div>
         <p id="status" role="status"></p>
         <div class="actions">
+          <button id="edit">Edit</button>
+          <button id="hint">Hint</button>
           <button id="reset">Reset</button>
           <button id="next" class="primary">Next level</button>
+        </div>
+      </section>
+      <section id="editor" class="panel" hidden>
+        <div class="meta">
+          <h2>Level editor</h2>
+          <button id="ed-close">Close</button>
+        </div>
+        <div class="fields">
+          <label>Name <input id="ed-name" maxlength="40" /></label>
+          <label>Width <input id="ed-w" type="number" min="3" max="10" /></label>
+          <label>Height <input id="ed-h" type="number" min="3" max="10" /></label>
+        </div>
+        <div id="palette" aria-label="Tile to paint"></div>
+        <div id="ed-cells"></div>
+        <p id="ed-msg" role="status"></p>
+        <div class="actions">
+          <button id="ed-share">Copy share link</button>
+          <button id="ed-play" class="primary">Play</button>
         </div>
       </section>
     </main>
