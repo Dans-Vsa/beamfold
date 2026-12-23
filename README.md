@@ -1,5 +1,7 @@
 # beamfold
 
+[![CI](https://github.com/Dans-Vsa/beamfold/actions/workflows/ci.yml/badge.svg)](https://github.com/Dans-Vsa/beamfold/actions/workflows/ci.yml)
+
 A browser puzzle game: turn mirrors to fold a laser beam through every target.
 
 ## Features
@@ -13,11 +15,13 @@ A browser puzzle game: turn mirrors to fold a laser beam through every target.
 - [x] Solver-backed hints: the solver finds the fewest turns and highlights the next piece to turn
 - [x] Level editor: paint walls, targets, mirrors, splitters and the emitter on a 3x3 to 10x10 board; it refuses levels that start solved or cannot be solved
 - [x] Shareable level links: a level travels in the URL hash, so a link opens it straight away
-- [ ] Sound, polish, CI and a 1.0.0 release
+- [x] Undo (button or Ctrl+Z / Cmd+Z)
+- [x] Sound effects generated with WebAudio, with a saved on/off setting
+- [x] Respects reduced-motion settings and keeps keyboard focus after a win
 
 ## Tech stack
 
-Vanilla JavaScript (ES modules), CSS grid, SVG, and the Node.js built-in test runner.
+Vanilla JavaScript (ES modules), CSS grid, SVG, WebAudio, and the Node.js built-in test runner.
 
 ## Run it
 
@@ -42,7 +46,7 @@ Targets light up when the beam passes through them; light all of them to win the
 
 A cell with a glowing outline is a **splitter**. It also flips when clicked, but the beam both passes straight through it and reflects off it, so you get two beams. Levels with splitters cannot be solved with a single beam.
 
-Stuck? **Hint** highlights one piece to turn next.
+Stuck? **Hint** highlights one piece to turn next, and **Undo** takes back the last turn along with its move.
 
 ## Make and share levels
 
@@ -60,9 +64,11 @@ src/solver.js   brute-force solver and hints
 src/share.js    level <-> URL hash encoding and validation
 src/editor.js   level editor
 src/paint.js    tile classes shared by board and editor
+src/sound.js    sound effects and the mute setting
 src/levels.js   level data
 src/main.js     rendering and input
-test/           engine, level, solver, share and progress tests
+test/           engine, level, solver, share, progress and sound tests
+CHANGELOG.md    release history
 ```
 
 ## License
