@@ -54,7 +54,8 @@ nav button[aria-current='true'] { border-color: var(--primary); }
   border-radius: 16px;
   padding: 24px;
 }
-.meta { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 16px; }
+#stats { white-space: nowrap; }
+.meta { display: flex; gap: 16px; justify-content: space-between; align-items: baseline; margin-bottom: 16px; }
 
 #board { position: relative; }
 #cells { display: grid; }
@@ -117,6 +118,9 @@ button.wall:disabled { background: var(--hairline-strong); }
   opacity: 0.85;
 }
 
+#beam.won polyline { stroke: var(--success); animation: pulse 0.45s ease-out 2; }
+@keyframes pulse { 50% { stroke-width: 0.16; opacity: 1; } }
+
 #status { min-height: 21px; margin: 16px 0 8px; }
 #status.won { color: var(--success); }
 
@@ -144,4 +148,5 @@ button.wall:disabled { background: var(--hairline-strong); }
 
 @media (prefers-reduced-motion: reduce) {
   .mirror::before { transition: none; }
+  #beam.won polyline { animation: none; }
 }
