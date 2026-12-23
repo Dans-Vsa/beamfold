@@ -5,14 +5,16 @@ import { paintCell } from './paint.js';
 import { loadProgress, recordWin } from './progress.js';
 import { decodeLevel } from './share.js';
 import { hint } from './solver.js';
+import { loadMuted, notesFor, play, saveMuted } from './sound.js';
 
 const $ = (id) => document.getElementById(id);
 
 let index = 0; // -1 for a level from a shared link or the editor
 let level;
 let grid;
-let moves;
+let turns; // [x, y] of every turn, for undo and the move count
 let hinted = null;
+let muted = loadMuted(localStorage);
 let progress = loadProgress(localStorage);
 
 const tabs = LEVELS.map(({ name }, i) => {
@@ -36,7 +38,7 @@ function load(i, custom) {
   index = i;
   level = custom ?? LEVELS[i];
   grid = parse(level.rows);
-  moves = 0;
+  turns = [];
   hinted = null;
   showEditor(false);
   const [width, height] = [grid[0].length, grid.length];
@@ -47,12 +49,7 @@ function load(i, custom) {
     ...grid.flatMap((row, y) =>
       row.map((_, x) => {
         const cell = document.createElement('button');
-        cell.onclick = () => {
-          if (isSolved(grid) || !rotate(grid, x, y)) return;
-          moves++;
-          hinted = null;
-          render();
-        };
+        cell.onclick = () => turn(x, y);
         return cell;
       }),
     ),
@@ -61,7 +58,33 @@ function load(i, custom) {
   render();
 }
 
+function turn(x, y) {
+  const wasLit = trace(grid).lit.size;
+  if (isSolved(grid) || !rotate(grid, x, y)) return;
+  turns.push([x, y]);
+  hinted = null;
+  render();
+  const solved = isSolved(grid);
+  if (!muted) play(notesFor({ solved, lit: trace(grid).lit.size, wasLit }));
+  // the board is disabled after a win, which would drop keyboard focus
+  if (solved) ($('next').disabled ? $('reset') : $('next')).focus();
+}
+
+function undo() {
+  if (!turns.length || isSolved(grid)) return;
+  const last = turns.pop();
+  rotate(grid, ...last); // turning a piece twice restores it
+  hinted = null;
+  render();
+  cellAt(last).focus();
+}
+
+function renderSound() {
+  $('sound').textContent = muted ? 'Sound off' : 'Sound on';
+}
+
 function render() {
+  const moves = turns.length;
   const { paths, lit } = trace(grid);
   const solved = isSolved(grid, lit);
   const cells = $('cells').children;
@@ -100,6 +123,8 @@ function render() {
   else if (hinted) status = 'Turn the highlighted piece.';
   $('status').textContent = status;
   $('status').className = solved ? 'won' : '';
+  $('beam').classList.toggle('won', solved);
+  $('undo').disabled = solved || !moves;
   $('hint').disabled = solved;
   $('next').disabled = !solved || index < 0 || index === LEVELS.length - 1;
 }
@@ -119,6 +144,19 @@ $('hint').onclick = () => {
   render();
   if (hinted) cellAt(hinted).focus();
 };
+$('undo').onclick = undo;
+$('sound').onclick = () => {
+  muted = !muted;
+  saveMuted(localStorage, muted);
+  renderSound();
+  if (!muted) play([523]);
+};
+document.addEventListener('keydown', (event) => {
+  if (!(event.ctrlKey || event.metaKey) || event.shiftKey || event.key.toLowerCase() !== 'z') return;
+  if ($('game').hidden) return; // leave text undo in the editor alone
+  event.preventDefault();
+  undo();
+});
 $('edit').onclick = () => {
   openEditor(level);
   showEditor(true);
@@ -126,4 +164,5 @@ $('edit').onclick = () => {
 $('ed-close').onclick = () => showEditor(false);
 window.addEventListener('hashchange', loadFromHash);
 
+renderSound();
 if (!loadFromHash()) load(Math.max(0, LEVELS.findIndex(({ name }) => !(name in progress))));
